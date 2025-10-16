@@ -130,7 +130,7 @@ On first run, dott will automatically create a default configuration file at:
 ~/.config/dott/config.toml
 ```
 
-You can edit this file to customize dott's behavior. See [Configuration](Configuration.md) for details.
+You can edit this file to customize dott's behavior. See [Configuration](https://github.com/commended/dott/wiki/configuration) for details.
 
 ## Troubleshooting
 
