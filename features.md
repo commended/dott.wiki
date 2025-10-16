@@ -57,7 +57,7 @@ Beautiful built-in dott ASCII art:
 - Use your own ASCII art
 - Load from any text file
 - Perfect for personal branding
-- See [Customization Guide](Customization.md) for details
+- See [Customization Guide](https://github.com/commended/dott/wiki/customization) for details
 
 #### Image Logo (Experimental)
 - Display PNG/JPEG images
