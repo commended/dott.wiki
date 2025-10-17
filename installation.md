@@ -1,68 +1,163 @@
-# Installation
+# Getting Started
 
-This guide covers all methods of installing dott on your system.
+This guide will help you install and run dott for the first time.
 
-## Quick Install (from GitHub)
+## Installation
 
-The fastest way to install dott is directly from the GitHub repository:
+### Option 1: Install from Git (Recommended)
+
+The easiest way to install dott is directly from the GitHub repository:
 
 ```bash
 cargo install --git https://github.com/commended/dott
 ```
 
-This will download, compile, and install dott to your Cargo bin directory (typically `~/.cargo/bin`).
+This will compile and install dott to `~/.cargo/bin/dott`.
 
-### Make sure Cargo bin is in your PATH
+### Option 2: Build from Source
 
-Add this to your shell configuration file (`~/.bashrc`, `~/.zshrc`, etc.):
+If you want to build from source or contribute to development:
 
+1. Clone the repository:
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
-```
-
-## Install from Source
-
-If you want to build dott from source or contribute to development:
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/commended/dott.git
+git clone https://github.com/commended/dott
 cd dott
 ```
 
-### 2. Build the Project
-
+2. Build the project:
 ```bash
 cargo build --release
 ```
 
-The compiled binary will be located at `target/release/dott`.
-
-### 3. Install Globally (Optional)
-
-Copy the binary to a directory in your PATH:
-
+3. Copy the binary to your PATH:
 ```bash
 sudo cp target/release/dott /usr/local/bin/
 ```
 
-Or for a user-local installation:
-
+Or add it to your local bin:
 ```bash
 mkdir -p ~/.local/bin
 cp target/release/dott ~/.local/bin/
 ```
 
-Make sure `~/.local/bin` is in your PATH:
+Make sure `~/.local/bin` is in your PATH.
+
+## First Run
+
+After installation, simply run:
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"
+~/.cargo/bin/dott
+```
+
+Or if you added it to your PATH:
+
+```bash
+dott
+```
+
+On first run, dott will create a default configuration file at `~/.config/dott/config.toml`.
+
+## Basic Navigation
+
+Once dott is running, you can navigate using:
+
+### Keyboard Controls
+
+- **Arrow Keys** (`↑`/`↓`) - Move selection up and down
+- **Vim Keys** (`j`/`k`) - Alternative navigation (down/up)
+- **Enter** - Execute the selected command
+- **`u`** - Reload configuration without restarting
+- **`q`** or select "Quit" - Exit dott
+
+### Understanding the Interface
+
+The default interface shows:
+
+1. **Logo** - The dott ASCII art logo at the top
+2. **Entries** - Your list of commands/shortcuts
+3. **Colors** - Terminal color palette display
+4. **Clock** - Current time
+5. **Selected** - Shows which item is currently selected
+6. **Help** - Quick reference for keybindings
+
+## Your First Configuration
+
+The default config file is located at `~/.config/dott/config.toml`. Let's customize it!
+
+### Edit Your Config
+
+Select "Configure Dott" from the menu (if available), or manually open:
+
+```bash
+nvim ~/.config/dott/config.toml
+# or
+nano ~/.config/dott/config.toml
+# or your preferred editor
+```
+
+### Adding Your First Entry
+
+Add a new command to your entries:
+
+```toml
+[[entries]]
+name = "My Terminal"
+command = "bash"
+args = []
+```
+
+### Hot Reload
+
+After saving your changes, press `u` while dott is running to reload the configuration instantly!
+
+## Common First Commands
+
+Here are some useful entries to add:
+
+### File Manager
+```toml
+[[entries]]
+name = "Browse Files"
+command = "yazi"
+args = ["~"]
+```
+
+### System Monitor
+```toml
+[[entries]]
+name = "System Monitor"
+command = "btop"
+args = []
+```
+
+### Edit Config
+```toml
+[[entries]]
+name = "Edit Dott Config"
+command = "nvim"
+args = ["~/.config/dott/config.toml"]
+```
+
+### Shell Config
+```toml
+[[entries]]
+name = "Edit Shell Config"
+command = "nvim"
+args = ["~/.bashrc"]  # or ~/.zshrc
+```
+
+### Git Interface
+```toml
+[[entries]]
+name = "Git Status"
+command = "lazygit"
+args = []
 ```
 
 ## Updating dott
 
-### If installed via cargo install
+To update to the latest version:
 
 ```bash
 cargo install --git https://github.com/commended/dott --force
@@ -70,108 +165,81 @@ cargo install --git https://github.com/commended/dott --force
 
 The `--force` flag will overwrite the existing installation.
 
-### If installed from source
+## Setting Up Autostart
+
+### Add to Shell RC
+
+To launch dott when you open a terminal, add to your shell config:
+
+**For bash** (`~/.bashrc`):
+```bash
+# Launch dott
+~/.cargo/bin/dott
+```
+
+**For zsh** (`~/.zshrc`):
+```bash
+# Launch dott
+~/.cargo/bin/dott
+```
+
+**For fish** (`~/.config/fish/config.fish`):
+```fish
+# Launch dott
+~/.cargo/bin/dott
+```
+
+### Create an Alias
+
+For quick access, add an alias to your shell config:
 
 ```bash
-cd dott
-git pull
-cargo build --release
-sudo cp target/release/dott /usr/local/bin/
+alias dott='~/.cargo/bin/dott'
 ```
 
-## Requirements
+## Troubleshooting First Run
 
-### Essential Requirements
+### "Command not found"
 
-- **Rust 1.70 or later** - Required for building dott
-  ```bash
-  # Install Rust using rustup
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-  ```
-
-- **Terminal with ANSI color support** - Most modern terminals support this
-
-### Optional Requirements
-
-- **yazi** - File manager for browsing dotfiles
-  - GitHub: https://github.com/sxyazi/yazi
-  - Install: Follow instructions on their repository
-
-- **neovim** - Text editor for editing configuration files
-  - Website: https://neovim.io/
-  - Install: `sudo apt install neovim` (Ubuntu/Debian) or see their installation guide
-
-- **Kitty terminal** - For image logo support (experimental feature)
-  - Website: https://sw.kovidgoyal.net/kitty/
-  - Required only if you want to use image logos
-
-## Verification
-
-After installation, verify that dott is working:
-
-```bash
-# Check if dott is in your PATH
-which dott
-
-# Check the version (if implemented)
-dott --version
-
-# Run dott
-dott
-```
-
-You should see the dott TUI interface with the default ASCII logo.
-
-## First Run
-
-On first run, dott will automatically create a default configuration file at:
-
-```
-~/.config/dott/config.toml
-```
-
-You can edit this file to customize dott's behavior. See [Configuration](https://github.com/commended/dott/wiki/configuration) for details.
-
-## Troubleshooting
-
-### "command not found: dott"
-
-Make sure the Cargo bin directory is in your PATH. Add this to your shell configuration:
+Make sure `~/.cargo/bin` is in your PATH. Add to your shell config:
 
 ```bash
 export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
-Then reload your shell configuration:
+Then restart your terminal or source your config:
 
 ```bash
 source ~/.bashrc  # or ~/.zshrc
 ```
 
-### Build Errors
+### "Config file not found"
 
-If you encounter build errors:
-
-1. **Update Rust**: `rustup update`
-2. **Check Rust version**: `rustc --version` (should be 1.70+)
-3. **Clean and rebuild**: `cargo clean && cargo build --release`
-
-### Missing Dependencies
-
-On some Linux distributions, you may need additional development packages:
+Dott will create the config automatically. If it doesn't, manually create:
 
 ```bash
-# Ubuntu/Debian
-sudo apt install build-essential pkg-config
-
-# Fedora/RHEL
-sudo dnf install gcc pkg-config
-
-# Arch Linux
-sudo pacman -S base-devel
+mkdir -p ~/.config/dott
+touch ~/.config/dott/config.toml
 ```
+
+Then add the default configuration from the Configuration page.
+
+### Terminal Colors Not Showing
+
+Ensure your terminal supports ANSI colors. Most modern terminals do. Try:
+
+- iTerm2 (macOS)
+- Alacritty
+- Kitty
+- GNOME Terminal
+- Windows Terminal
 
 ## Next Steps
 
-- [Configure dott](https://github.com/commended/dott/wiki/configuration) to customize the interface
-- [Learn the features](https://github.com/commended/dott/wiki/features) to get the most out of dott
+Now that you have dott running:
+
+1. Explore the Configuration page to learn about all available options
+2. Check out the Modules page to discover what you can add to your layout
+3. Visit the Customization page for advanced tips and tricks
+
+Happy dotting!
