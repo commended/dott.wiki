@@ -1,460 +1,626 @@
 # Troubleshooting
 
-This guide helps you resolve common issues with dott.
+This guide helps you solve common issues when using dott.
 
 ## Installation Issues
 
-### "command not found: cargo"
+### "cargo: command not found"
 
-**Problem**: Rust and Cargo are not installed.
+**Problem**: Rust toolchain is not installed.
 
 **Solution**:
+
+Install Rust using rustup:
+
 ```bash
-# Install Rust using rustup
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-# Reload shell
-source $HOME/.cargo/env
-
-# Verify installation
-cargo --version
 ```
 
-### "command not found: dott"
+Then restart your terminal or source your shell config:
 
-**Problem**: dott binary is not in PATH.
-
-**Solution**:
 ```bash
-# Check if dott exists
-ls ~/.cargo/bin/dott
-
-# If it exists, add Cargo bin to PATH
-echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-
-# Or for zsh
-echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
+source ~/.bashrc  # or ~/.zshrc
 ```
 
-### Build Errors
+### "dott: command not found"
 
-**Problem**: Compilation fails during `cargo install` or `cargo build`.
+**Problem**: The dott binary is not in your PATH.
+
+**Solution 1**: Use the full path
+
+```bash
+~/.cargo/bin/dott
+```
+
+**Solution 2**: Add to PATH
+
+Add to your shell config (`~/.bashrc`, `~/.zshrc`, etc.):
+
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+```
+
+Then reload:
+
+```bash
+source ~/.bashrc  # or ~/.zshrc
+```
+
+**Solution 3**: Create alias
+
+```bash
+alias dott='~/.cargo/bin/dott'
+```
+
+### Build Fails with Compilation Errors
+
+**Problem**: Rust version too old or dependencies issue.
 
 **Solution**:
+
+Update Rust:
+
 ```bash
-# Update Rust
 rustup update
+```
 
-# Check Rust version (must be 1.70+)
-rustc --version
+Clean and rebuild:
 
-# Clean and rebuild
-cd dott
+```bash
+cd /path/to/dott
 cargo clean
 cargo build --release
-
-# Install missing build dependencies
-# Ubuntu/Debian
-sudo apt install build-essential pkg-config
-
-# Fedora/RHEL
-sudo dnf install gcc pkg-config
-
-# Arch Linux
-sudo pacman -S base-devel
 ```
 
-## Runtime Issues
+Ensure Rust version is 1.70+:
 
-### Configuration File Errors
-
-**Problem**: "Error parsing config" message on startup.
-
-**Solution**:
 ```bash
-# Check if config file exists
-ls ~/.config/dott/config.toml
-
-# Validate TOML syntax
-cat ~/.config/dott/config.toml
-
-# Common issues:
-# - Missing quotes around strings
-# - Incorrect array syntax
-# - Missing [[menu_items]] headers
-
-# Reset to defaults
-rm ~/.config/dott/config.toml
-dott  # Will create new default config
+rustc --version
 ```
 
-### Configuration Not Loading
+## Configuration Issues
 
-**Problem**: Changes to config.toml don't appear in dott.
+### Config File Not Found
 
-**Solution**:
-1. Ensure you saved the file after editing
-2. Check file location: `~/.config/dott/config.toml`
-3. Restart dott completely (quit and relaunch)
-4. Check for TOML syntax errors
-
-### Menu Items Not Working
-
-**Problem**: Selecting menu item does nothing or shows error.
+**Problem**: dott can't find or create the config file.
 
 **Solution**:
+
+Manually create the directory and file:
+
 ```bash
-# Test command in regular shell first
-yazi ~/.config
+mkdir -p ~/.config/dott
+touch ~/.config/dott/config.toml
+```
 
-# Check if command is installed
-which yazi
+Add a minimal config:
 
-# Install missing command
-cargo install yazi-fm  # for yazi
-sudo apt install neovim  # for nvim
+```toml
+logo_type = "default"
 
-# Check command path
-# If command is not in PATH, use absolute path
-[[menu_items]]
-name = "My Tool"
-command = "/usr/local/bin/mytool"
+[structure]
+position = "center"
+
+[[structure.build]]
+module = "logo"
+
+[[structure.build]]
+module = "entries"
+
+[[structure.build]]
+module = "help"
+
+[[entries]]
+name = "Quit"
+command = ""
 args = []
+
+[custom]
+
+[custom.selected]
 ```
 
-### Path Expansion Issues
+### "Failed to parse config" Error
 
-**Problem**: Tilde (~) not expanding to home directory.
+**Problem**: TOML syntax error in config file.
 
 **Solution**:
-- Dott automatically expands `~` in configuration
-- If not working, check for typos:
-  ```toml
-  # Correct
-  args = ["~/.config"]
-  
-  # Incorrect (extra space)
-  args = ["~ /.config"]
-  ```
-- Use absolute paths as fallback:
-  ```toml
-  args = ["/home/username/.config"]
-  ```
+
+Check for common TOML mistakes:
+
+1. **Missing quotes around strings**:
+   ```toml
+   # Wrong
+   name = Neovim
+   
+   # Correct
+   name = "Neovim"
+   ```
+
+2. **Incorrect array syntax**:
+   ```toml
+   # Wrong
+   args = [~/.config]
+   
+   # Correct
+   args = ["~/.config"]
+   ```
+
+3. **Missing double brackets**:
+   ```toml
+   # Wrong
+   [entries]
+   
+   # Correct
+   [[entries]]
+   ```
+
+4. **Validate your TOML**:
+   Use an online TOML validator or:
+   ```bash
+   # Install toml-cli
+   cargo install toml-cli
+   
+   # Validate
+   toml get ~/.config/dott/config.toml .
+   ```
+
+### Hot Reload (u key) Not Working
+
+**Problem**: Changes don't apply when pressing `u`.
+
+**Solution**:
+
+1. **Check for syntax errors**: Invalid TOML prevents reload
+2. **Save the file**: Ensure changes are saved to disk
+3. **File permissions**: Check file is readable
+   ```bash
+   ls -l ~/.config/dott/config.toml
+   ```
+4. **Restart dott**: If hot reload fails, restart the application
+
+### Custom Logo Not Displaying
+
+**Problem**: Custom logo file doesn't show.
+
+**Solution**:
+
+1. **Check file path**:
+   ```toml
+   custom_logo_path = "~/.config/dott/my-logo.txt"
+   ```
+   Tilde (~) should expand to home directory.
+
+2. **Verify file exists**:
+   ```bash
+   cat ~/.config/dott/my-logo.txt
+   ```
+
+3. **Check file permissions**:
+   ```bash
+   chmod 644 ~/.config/dott/my-logo.txt
+   ```
+
+4. **Test with absolute path**:
+   ```toml
+   custom_logo_path = "/home/username/.config/dott/my-logo.txt"
+   ```
+
+### Image Logo Not Working
+
+**Problem**: Image logo doesn't display.
+
+**Solution**:
+
+1. **Check terminal support**: Image logos require Kitty protocol support
+   - Works: Kitty terminal
+   - May work: Some Kitty-compatible terminals
+   - Won't work: Most other terminals
+
+2. **Verify image format**: Use PNG format
+
+3. **Check image size**: Keep images reasonably sized (under 100KB)
+
+4. **Test in Kitty**:
+   ```bash
+   kitty +kitten icat ~/.config/dott/logo.png
+   ```
+
+5. **Fallback**: Use custom ASCII logo instead
 
 ## Display Issues
 
-### Terminal Not Displaying Colors
+### Colors Not Showing
 
-**Problem**: No colors shown, or strange characters appear.
-
-**Solution**:
-```bash
-# Check if terminal supports ANSI colors
-echo -e "\033[31mRed\033[0m \033[32mGreen\033[0m \033[34mBlue\033[0m"
-
-# Set TERM environment variable
-export TERM=xterm-256color
-
-# Add to shell config
-echo 'export TERM=xterm-256color' >> ~/.bashrc
-
-# Try different terminal emulators
-# - Alacritty (recommended)
-# - Kitty
-# - iTerm2 (macOS)
-# - Windows Terminal (Windows)
-```
-
-### Logo Not Displaying Correctly
-
-**Problem**: ASCII logo appears broken or misaligned.
+**Problem**: Terminal colors appear incorrect or missing.
 
 **Solution**:
-1. **Check terminal width**: Ensure terminal is wide enough
+
+1. **Check terminal support**: Ensure ANSI color support
    ```bash
-   # Check terminal size
-   tput cols  # Should be at least 80
+   echo -e "\033[31mRed\033[0m \033[32mGreen\033[0m \033[34mBlue\033[0m"
    ```
 
-2. **Custom logo issues**:
+2. **Try different terminal**:
+   - Alacritty
+   - Kitty
+   - iTerm2 (macOS)
+   - Windows Terminal
+   - GNOME Terminal
+
+3. **Check TERM variable**:
    ```bash
-   # Verify file exists
-   cat ~/.config/dott/custom-logo.txt
-   
-   # Check for special characters
-   # Use only standard ASCII characters
+   echo $TERM
+   ```
+   Should be something like `xterm-256color` or `screen-256color`.
+
+4. **Set TERM if needed**:
+   ```bash
+   export TERM=xterm-256color
    ```
 
-3. **Reset to default logo**:
+### UI Layout Looks Wrong
+
+**Problem**: Modules overlap or spacing is off.
+
+**Solution**:
+
+1. **Check terminal size**:
+   ```bash
+   tput cols
+   tput lines
+   ```
+   Ensure minimum 80 columns.
+
+2. **Resize terminal**: Make terminal window larger
+
+3. **Adjust logo width**: Use narrower custom logo
+
+4. **Use break modules**:
    ```toml
-   logo_type = "default"
-   # Remove or comment out custom_logo_path
+   [[structure.build]]
+   module = "break"
+   
+   [custom]
+   [custom.break]
+   lines = 2
    ```
 
-### Image Logo Not Displaying
+### Text Appears Garbled
 
-**Problem**: Image logo doesn't appear.
+**Problem**: Unicode or special characters render incorrectly.
 
 **Solution**:
-1. **Check terminal support**:
+
+1. **Check locale**:
    ```bash
-   # Kitty terminal
-   echo $TERM  # Should contain "kitty"
-   
-   # Test Kitty graphics protocol
-   kitty +kitten icat image.png
+   locale
+   ```
+   Should include UTF-8.
+
+2. **Set locale**:
+   ```bash
+   export LC_ALL=en_US.UTF-8
+   export LANG=en_US.UTF-8
    ```
 
-2. **Verify image file**:
-   ```bash
-   # Check if file exists
-   ls -lh ~/.config/dott/logo.png
-   
-   # Verify it's a valid image
-   file ~/.config/dott/logo.png
-   ```
+3. **Check font**: Use a font with good Unicode support
+   - JetBrains Mono
+   - Fira Code
+   - Hack
+   - Source Code Pro
 
-3. **Use ASCII fallback**:
+### Selection Highlighting Not Visible
+
+**Problem**: Can't see which entry is selected.
+
+**Solution**:
+
+1. **Add selected module**:
    ```toml
-   # Switch to ASCII logo
-   logo_type = "default"
-   ```
-
-### TUI Not Restoring After Command
-
-**Problem**: After running a command, TUI doesn't come back.
-
-**Solution**:
-1. Press `q` to return to menu
-2. If frozen, press `Ctrl+C` to exit
-3. Restart dott
-4. Check if command is hanging:
-   ```bash
-   # Test command separately
-   yazi ~/.config
-   ```
-
-## Command Execution Issues
-
-### Command Hangs or Freezes
-
-**Problem**: Selected command never returns or freezes.
-
-**Solution**:
-1. Press `Ctrl+C` to interrupt
-2. Check if command expects input
-3. Add input to command:
-   ```toml
-   [[menu_items]]
-   name = "Update"
-   command = "bash"
-   args = ["-c", "yes | sudo apt upgrade"]
-   ```
-
-### Interactive Commands Not Working
-
-**Problem**: Interactive tools (htop, nvim) don't work properly.
-
-**Solution**:
-- This should work automatically with dott
-- If issues persist:
-  ```bash
-  # Check TERM variable
-  echo $TERM
-  
-  # Try setting explicitly
-  export TERM=xterm-256color
-  ```
-
-### Sudo Commands Asking for Password Repeatedly
-
-**Problem**: Each sudo command prompts for password.
-
-**Solution**:
-1. **Use sudo with timestamp**:
-   ```bash
-   # Run sudo command first to cache credentials
-   sudo -v
-   ```
-
-2. **Configure sudoers** (advanced):
-   ```bash
-   # Edit sudoers file
-   sudo visudo
+   [[structure.build]]
+   module = "selected"
    
-   # Add line (replace username):
-   username ALL=(ALL) NOPASSWD: /usr/bin/apt update, /usr/bin/apt upgrade
+   [custom]
+   [custom.selected]
    ```
 
-### Command Not Found in Menu
+2. **Check terminal theme**: Some themes have poor contrast
 
-**Problem**: Command works in shell but not in dott.
+3. **Try different terminal color scheme**
+
+## Runtime Issues
+
+### Commands Don't Execute
+
+**Problem**: Pressing Enter on an entry does nothing.
 
 **Solution**:
-```bash
-# Find full path to command
-which mycommand
 
-# Use absolute path in config
-[[menu_items]]
-name = "My Command"
-command = "/usr/local/bin/mycommand"
-args = []
+1. **Check command exists**:
+   ```bash
+   which nvim
+   which yazi
+   ```
 
-# Or ensure PATH is set
-# Add to ~/.bashrc or ~/.zshrc:
-export PATH="/usr/local/bin:$PATH"
-```
+2. **Verify command in config**:
+   ```toml
+   [[entries]]
+   name = "Neovim"
+   command = "nvim"  # Must be executable name or path
+   args = []
+   ```
+
+3. **Test command in terminal**:
+   ```bash
+   nvim
+   ```
+
+4. **Use full path if needed**:
+   ```toml
+   command = "/usr/bin/nvim"
+   ```
+
+### Application Crashes on Startup
+
+**Problem**: dott exits immediately or crashes.
+
+**Solution**:
+
+1. **Check for error messages**:
+   ```bash
+   dott 2>&1 | tee ~/dott-error.log
+   ```
+
+2. **Test with minimal config**:
+   ```bash
+   mv ~/.config/dott/config.toml ~/.config/dott/config.toml.backup
+   dott
+   ```
+
+3. **Rebuild from source**:
+   ```bash
+   cd /path/to/dott
+   cargo clean
+   cargo build --release
+   ```
+
+4. **Check system resources**:
+   ```bash
+   free -h
+   df -h
+   ```
+
+### Key Presses Not Responding
+
+**Problem**: Navigation keys don't work.
+
+**Solution**:
+
+1. **Check terminal input mode**: Some terminals may intercept keys
+
+2. **Try alternative keys**:
+   - Arrow keys: ↑/↓
+   - Vim keys: j/k
+   - Both should work
+
+3. **Restart terminal**
+
+4. **Test in different terminal emulator**
+
+### System Info Modules Show No Data
+
+**Problem**: system_info, memory, disk, or uptime shows nothing.
+
+**Solution**:
+
+1. **Declare modules in [custom]**:
+   ```toml
+   [custom]
+   [custom.system_info]
+   [custom.memory]
+   [custom.disk_usage]
+   path = "/"
+   ```
+
+2. **Check platform support**: Some modules may not work on all OS
+
+3. **Verify system access**: Ensure permissions to read system info
+
+4. **Check sysinfo crate compatibility**: May vary by platform
 
 ## Performance Issues
 
 ### Slow Startup
 
-**Problem**: Dott takes long to start.
+**Problem**: dott takes a long time to start.
 
 **Solution**:
-1. **Check config file size**:
-   ```bash
-   wc -l ~/.config/dott/config.toml
+
+1. **Minimize modules**: Remove system info modules
+   ```toml
+   # Remove these if slow:
+   # system_info, uptime, memory, disk
    ```
 
-2. **Remove unnecessary menu items**
-3. **Check for slow file operations**:
-   - Large custom logo files
-   - Inaccessible image files
-   - Network drives in paths
+2. **Reduce entry count**: Split across groups instead of one large list
+
+3. **Simplify logo**: Use default or smaller custom logo
+
+4. **Check system load**:
+   ```bash
+   uptime
+   top
+   ```
 
 ### High CPU Usage
 
-**Problem**: Dott uses excessive CPU.
+**Problem**: dott uses excessive CPU.
 
 **Solution**:
-- This is unusual for dott
-- Check for:
-  - Infinite loops in custom scripts
-  - Background processes started by menu items
-  - Terminal emulator issues
 
-## Shell-Specific Issues
+1. **Update to latest version**:
+   ```bash
+   cargo install --git https://github.com/commended/dott --force
+   ```
 
-### Shell Not Detected
+2. **Remove clock module temporarily**: Test if clock refresh causes issue
 
-**Problem**: "View Shell" menu item doesn't open correct config.
+3. **Check for infinite loops**: Report issue if persistent
 
-**Solution**:
-```bash
-# Check SHELL variable
-echo $SHELL
+### Memory Usage High
 
-# Set explicitly if needed
-export SHELL=/bin/zsh
-
-# Add to shell config
-echo 'export SHELL=/bin/zsh' >> ~/.zshrc
-```
-
-### Zsh Completion Not Working
-
-**Problem**: Tab completion doesn't work for dott.
+**Problem**: dott uses too much memory.
 
 **Solution**:
-```bash
-# Completion not yet implemented
-# Run dott directly without completion
-dott
-```
+
+1. **Restart dott**: Memory may accumulate over time
+
+2. **Reduce config complexity**: Fewer modules = less memory
+
+3. **Report issue**: If memory usage is excessive (>100MB), this may be a bug
 
 ## Platform-Specific Issues
 
-### Linux Issues
+### macOS: "Developer cannot be verified"
 
-**Problem**: Missing dependencies on fresh Linux install.
-
-**Solution**:
-```bash
-# Ubuntu/Debian
-sudo apt update
-sudo apt install build-essential pkg-config curl git
-
-# Fedora/RHEL
-sudo dnf install gcc pkg-config curl git
-
-# Arch Linux
-sudo pacman -S base-devel curl git
-```
-
-### macOS Issues
-
-**Problem**: Build fails on macOS.
+**Problem**: Security warning when running dott.
 
 **Solution**:
+
 ```bash
-# Install Xcode Command Line Tools
-xcode-select --install
-
-# Install Homebrew if not present
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# Install dependencies
-brew install rust
+xattr -d com.apple.quarantine ~/.cargo/bin/dott
 ```
 
-### Windows (WSL) Issues
+Or build from source instead of using a downloaded binary.
 
-**Problem**: Issues running dott in WSL.
+### Linux: Permission Denied
+
+**Problem**: Can't execute dott binary.
 
 **Solution**:
+
 ```bash
-# Use WSL 2 (better terminal support)
-wsl --set-version Ubuntu 2
-
-# Install dependencies
-sudo apt update
-sudo apt install build-essential
-
-# Use Windows Terminal for best experience
-# Download from Microsoft Store
+chmod +x ~/.cargo/bin/dott
 ```
 
-## Getting Help
+### Windows: Path Issues
+
+**Problem**: Windows paths don't work in config.
+
+**Solution**:
+
+Use forward slashes or escape backslashes:
+
+```toml
+# Option 1: Forward slashes
+args = ["C:/Users/name/file.txt"]
+
+# Option 2: Escaped backslashes
+args = ["C:\\Users\\name\\file.txt"]
+```
+
+### SSH/Remote: Display Issues
+
+**Problem**: UI looks wrong over SSH.
+
+**Solution**:
+
+1. **Set TERM on remote**:
+   ```bash
+   export TERM=xterm-256color
+   ```
+
+2. **Enable color in SSH client**
+
+3. **Use simpler layout**: Avoid fancy Unicode characters
+
+## Debug Mode
+
+To get more information about errors:
+
+1. **Check Rust backtrace**:
+   ```bash
+   RUST_BACKTRACE=1 dott
+   ```
+
+2. **Build with debug symbols**:
+   ```bash
+   cargo build  # instead of --release
+   ./target/debug/dott
+   ```
+
+3. **Save error output**:
+   ```bash
+   dott 2>&1 | tee ~/dott-debug.log
+   ```
+
+## Still Having Issues?
 
 If you can't resolve your issue:
 
-1. **Check existing issues**: [GitHub Issues](https://github.com/commended/dott/issues)
-2. **Search documentation**: Review all wiki pages
-3. **Create a new issue**: Include:
-   - Dott version
-   - Operating system and version
-   - Terminal emulator
-   - Configuration file
+1. **Check existing issues**: Visit GitHub issues page
+2. **Create detailed bug report**:
+   - Your OS and version
+   - Terminal emulator and version
+   - Rust version (`rustc --version`)
+   - Your config.toml (remove sensitive info)
+   - Error messages or unexpected behavior
    - Steps to reproduce
-   - Error messages
-   - Screenshots if relevant
 
-### Information to Include
+3. **Include diagnostic info**:
+   ```bash
+   echo "OS: $(uname -a)"
+   echo "Terminal: $TERM"
+   echo "Rust: $(rustc --version)"
+   echo "Cargo: $(cargo --version)"
+   ```
 
-```bash
-# System information
-uname -a
+## Common Error Messages
 
-# Rust version
-rustc --version
-cargo --version
+### "No such file or directory"
 
-# Terminal information
-echo $TERM
-echo $SHELL
+Config or logo file path is wrong. Check paths and file existence.
 
-# Dott configuration
-cat ~/.config/dott/config.toml
+### "Permission denied"
 
-# Test dott
-dott 2>&1 | tee dott-output.log
-```
+File permissions issue. Use `chmod` to fix.
 
-## See Also
+### "Failed to execute command"
 
-- [Installation](https://github.com/commended/dott/wiki/installation) - Installation instructions
-- [Configuration](https://github.com/commended/dott/wiki/configuration) - Configuration guide
+Command in entry doesn't exist or isn't in PATH.
+
+### "Invalid TOML"
+
+Syntax error in config.toml. Validate TOML syntax.
+
+### "Module not found"
+
+Custom module used without declaration in [custom] section.
+
+## Quick Fixes Checklist
+
+When something goes wrong:
+
+- [ ] Save config file
+- [ ] Check TOML syntax
+- [ ] Verify file paths exist
+- [ ] Reload config with `u` key
+- [ ] Restart dott
+- [ ] Check terminal supports required features
+- [ ] Review recent config changes
+- [ ] Test with minimal config
+- [ ] Check error messages
+- [ ] Update to latest version
+
+## Getting Help
+
+Remember: Most issues are configuration-related. Double-check your config.toml!
+
+For support:
+- Review this troubleshooting guide
+- Check other wiki pages for detailed documentation
+- Search existing GitHub issues
+- Open a new issue with details if needed
+
+Happy troubleshooting!
